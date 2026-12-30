@@ -1,15 +1,24 @@
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import ConsolePreview from "./components/ConsolePreview.jsx";
 import GradientBlinds from "./components/GradientBlinds.jsx";
 import TabletStage from "./components/TabletStage.jsx";
 import { copy } from "./copy.js";
 
 function Mark({ size = 28 }) {
+  const gradientId = useId().replace(/:/g, "");
   return (
     <svg className="mark" width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
-      <path d="M10 24V14h10M54 24V14H44M10 40v10h10M54 40v10H44" />
-      <circle cx="32" cy="27" r="6.5" />
-      <path d="M20 48c2.2-7 6.6-10.5 12-10.5S41.8 41 44 48" />
+      <defs>
+        <linearGradient id={gradientId} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#bb9ae1" />
+          <stop offset="36%" stopColor="#d51717" />
+          <stop offset="68%" stopColor="#f26410" />
+          <stop offset="100%" stopColor="#f4b53f" />
+        </linearGradient>
+      </defs>
+      <path d="M10 24V14h10M54 24V14H44M10 40v10h10M54 40v10H44" stroke={`url(#${gradientId})`} />
+      <circle cx="32" cy="27" r="6.5" stroke={`url(#${gradientId})`} />
+      <path d="M20 48c2.2-7 6.6-10.5 12-10.5S41.8 41 44 48" stroke={`url(#${gradientId})`} />
     </svg>
   );
 }

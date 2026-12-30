@@ -1,6 +1,83 @@
 import { Suspense, useLayoutEffect, useMemo, useRef } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Center, ContactShadows, Float, Html, PresentationControls, useGLTF, useProgress } from "@react-three/drei";
+import { CanvasTexture } from "three";
+
+const SCREEN_GRADIENT = [
+  [0, [187, 154, 225]],
+  [0.36, [213, 23, 23]],
+  [0.68, [242, 100, 16]],
+  [1, [244, 181, 63]],
+];
+
+function mixChannel(a, b, t) {
+  return a + (b - a) * t;
+}
+
+function screenGradientAt(t) {
+  const x = Math.min(1, Math.max(0, t));
+  for (let i = 1; i < SCREEN_GRADIENT.length; i += 1) {
+    const [stop, color] = SCREEN_GRADIENT[i];
+    if (x <= stop) {
+      const [prevStop, prevColor] = SCREEN_GRADIENT[i - 1];
+      const u = (x - prevStop) / (stop - prevStop);
+      return [
+        mixChannel(prevColor[0], color[0], u),
+        mixChannel(prevColor[1], color[1], u),
+        mixChannel(prevColor[2], color[2], u),
+      ];
+    }
+  }
+  return SCREEN_GRADIENT[SCREEN_GRADIENT.length - 1][1];
+}
+
+function recolorScreenTexture(texture) {
+  if (texture?.userData?.absenceLessGradient) return texture;
+  const image = texture?.image;
+  if (!image?.width || !image?.height) return texture;
+
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.drawImage(image, 0, 0);
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const data = pixels.data;
+  const width = canvas.width;
+  const height = canvas.height;
+
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const i = (y * width + x) * 4;
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const sat = max ? (max - min) / max : 0;
+      if (sat < 0.22 || r < g || r < b + 10) continue;
+
+      const t = x / Math.max(1, width - 1);
+      const [nr, ng, nb] = screenGradientAt(t);
+      const scale = max / 255;
+      data[i] = Math.round(nr * scale);
+      data[i + 1] = Math.round(ng * scale);
+      data[i + 2] = Math.round(nb * scale);
+    }
+  }
+
+  ctx.putImageData(pixels, 0, 0);
+  const next = new CanvasTexture(canvas);
+  next.colorSpace = texture.colorSpace;
+  next.flipY = texture.flipY;
+  next.wrapS = texture.wrapS;
+  next.wrapT = texture.wrapT;
+  next.anisotropy = texture.anisotropy;
+  next.userData.absenceLessGradient = true;
+  next.needsUpdate = true;
+  return next;
+}
+
 function TabletModel() {
   const gltf = useGLTF("/tablet.glb");
   const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
@@ -11,17 +88,22 @@ function TabletModel() {
       node.castShadow = true;
       node.receiveShadow = true;
       const materials = Array.isArray(node.material) ? node.material : [node.material];
-      for (const material of materials) {
-        if (!material) continue;
-        if (material.transmission) {
-          material.transmission = 0;
-          material.needsUpdate = true;
+      const next = materials.map((material) => {
+        if (!material) return material;
+        const cloned = material.clone();
+        if (cloned.transmission) {
+          cloned.transmission = 0;
+          cloned.needsUpdate = true;
         }
-        if (material.name === "Screen_Emissive") {
-          material.emissiveIntensity = 1.15;
-          material.toneMapped = false;
+        if (cloned.name === "Screen_Emissive") {
+          cloned.emissiveIntensity = 1.15;
+          cloned.toneMapped = false;
+          if (cloned.emissiveMap) cloned.emissiveMap = recolorScreenTexture(cloned.emissiveMap);
+          if (cloned.map) cloned.map = recolorScreenTexture(cloned.map);
         }
-      }
+        return cloned;
+      });
+      node.material = next.length === 1 ? next[0] : next;
     });
     return null;
   }, [scene]);

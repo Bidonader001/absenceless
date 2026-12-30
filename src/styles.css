@@ -73,11 +73,10 @@ a { color: inherit; }
   flex: none;
 }
 
-.mark { color: var(--orange); display: block; }
+.mark { display: block; }
 .mark path,
 .mark circle {
   fill: none;
-  stroke: currentColor;
   stroke-width: 3.2;
   stroke-linecap: square;
   stroke-linejoin: miter;
@@ -110,6 +109,16 @@ a { color: inherit; }
 .wordmark em,
 .console-nav em {
   font-style: normal;
+}
+
+.wordmark em {
+  background: linear-gradient(90deg, #bb9ae1 0%, #d51717 36%, #f26410 68%, #f4b53f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.console-nav em {
   color: var(--orange);
 }
 
