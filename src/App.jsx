@@ -132,7 +132,10 @@ export default function App() {
         <section className="hero">
           <GradientBlinds
             className="hero-blinds"
-            gradientColors={["#ffdc9f", "#f95516"]}
+            gradientColors={["#6e163d", "#19191c", "#6e163d", "#441378", "#bb9ae1", "#d51717", "#f26410", "#f4b53f"]}
+            angle={20}
+            followCursor={false}
+            gradientSpeed={4}
           />
           <div className="wrap hero-grid">
             <div className="hero-copy">

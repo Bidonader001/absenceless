@@ -327,14 +327,16 @@ h4 { margin: 0 0 4px; font-size: 16px; }
 .hero .kicker,
 .hero .facts {
   color: #ffffff;
+  text-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
 }
 
 .stage-hint,
 .stage-pending {
   margin: 0;
   text-align: center;
-  color: rgba(255, 255, 255, 0.55);
+  color: rgba(255, 255, 255, 0.92);
   font-size: 12px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.72);
 }
 
 .stage-hint {
@@ -527,7 +529,6 @@ h4 { margin: 0 0 4px; font-size: 16px; }
   margin-top: 28px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
-  scroll-snap-type: x proximity;
   direction: ltr;
   padding-bottom: 8px;
   cursor: grab;
@@ -543,7 +544,6 @@ h4 { margin: 0 0 4px; font-size: 16px; }
 .shot-card {
   flex: 0 0 min(82%, 860px);
   margin: 0;
-  scroll-snap-align: start;
 }
 
 .shot-card img {
